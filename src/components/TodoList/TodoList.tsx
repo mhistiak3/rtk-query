@@ -1,21 +1,17 @@
+import { useGetAllTodosQuery } from "../../store/features/api.slice";
 import type { Todo } from "../../types/todo";
 import TodoItem from "./TodoItem";
 
 interface TodoListProps {
-  todos: Todo[];
   onToggle: (id: number) => void;
   onDelete: (id: number) => void;
   onEdit: (id: number, todo: string) => void;
-  loading?: boolean;
 }
 
-const TodoList = ({
-  todos,
-  onToggle,
-  onDelete,
-  onEdit,
-  loading,
-}: TodoListProps) => {
+const TodoList = ({ onToggle, onDelete, onEdit }: TodoListProps) => {
+  const { data: todos, isLoading: loading } = useGetAllTodosQuery();
+console.log(todos);
+
   if (loading) {
     return (
       <div className="w-full max-w-4xl mx-auto">
@@ -31,7 +27,7 @@ const TodoList = ({
     );
   }
 
-  if (todos.length === 0) {
+  if (todos?.length === 0) {
     return (
       <div className="w-full max-w-4xl mx-auto">
         <div className="text-center py-16 px-5">
@@ -48,7 +44,7 @@ const TodoList = ({
   return (
     <div className="w-full max-w-4xl mx-auto">
       <div className="space-y-3">
-        {todos.map((todo) => (
+        {(Array.isArray(todos) ? todos : []).map((todo: Todo) => (
           <TodoItem
             key={todo.id}
             todo={todo}

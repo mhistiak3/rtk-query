@@ -5,6 +5,7 @@ import CheckIcon from "../Icons/CheckIcon";
 import DeleteIcon from "../Icons/DeleteIcon";
 import EditIcon from "../Icons/EditIcon";
 import SaveIcon from "../Icons/SaveIcon";
+import { useLazyGetTodoQuery } from "../../store/features/api.slice";
 
 interface TodoItemProps {
   todo: Todo;
@@ -16,6 +17,8 @@ interface TodoItemProps {
 const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(todo.todo);
+  const [showPopup, setShowPopup] = useState(false);
+  const [trigger, remainingData] = useLazyGetTodoQuery();
 
   const handleEdit = () => {
     setIsEditing(true);
@@ -41,6 +44,18 @@ const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => {
       handleCancel();
     }
   };
+
+  const handleTitleClick = () => {
+    trigger(todo.id);
+    setShowPopup(true);
+  };
+
+  const handleClosePopup = () => {
+    setShowPopup(false);
+  };
+  
+  const popupTodo =
+    remainingData?.data
 
   return (
     <div
@@ -75,11 +90,12 @@ const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => {
           ) : (
             <div className="flex flex-col gap-1">
               <p
-                className={`text-lg font-medium transition-all duration-200 ${
+                className={`text-lg font-medium transition-all duration-200 cursor-pointer ${
                   todo.completed
                     ? "line-through text-gray-500"
                     : "text-gray-800"
                 }`}
+                onClick={handleTitleClick}
               >
                 {todo.todo}
               </p>
@@ -139,6 +155,28 @@ const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => {
           )}
         </div>
       </div>
+
+      {/* Popup */}
+      {showPopup && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
+          <div className="bg-white rounded-xl p-6 shadow-lg min-w-[300px]">
+            <h2 className="text-xl font-bold mb-2">Todo Details</h2>
+            <p className="mb-2"><strong>Title:</strong> {popupTodo?.todo}</p>
+            <p className="mb-2"><strong>User ID:</strong> {popupTodo?.userId}</p>
+            <p className="mb-2"><strong>ID:</strong> {popupTodo?.id}</p>
+            <p className="mb-2">
+              <strong>Status:</strong>{" "}
+              {popupTodo?.completed ? "Completed" : "Pending"}
+            </p>
+            <button
+              onClick={handleClosePopup}
+              className="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
