@@ -1,0 +1,4 @@
+@import "tailwindcss";
+main {
+  @apply bg-purple-400 min-h-screen p-4;
+}
