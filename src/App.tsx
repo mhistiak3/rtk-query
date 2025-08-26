@@ -6,7 +6,7 @@ import TodoList from "./components/TodoList/TodoList";
 function App() {
   return (
     <main>
-      {/* <TodoHeader /> */}
+      <TodoHeader />
       <TodoForm />
       <TodoFilters />
       <TodoList />

@@ -5,20 +5,29 @@ import CheckIcon from "../Icons/CheckIcon";
 import DeleteIcon from "../Icons/DeleteIcon";
 import EditIcon from "../Icons/EditIcon";
 import SaveIcon from "../Icons/SaveIcon";
-import { useLazyGetTodoQuery } from "../../store/features/api.slice";
+import {
+  useDeleteTodoMutation,
+  useLazyGetTodoQuery,
+} from "../../store/features/todo/todo.slice";
 
 interface TodoItemProps {
   todo: Todo;
   onToggle: (id: number) => void;
-  onDelete: (id: number) => void;
   onEdit: (id: number, todo: string) => void;
 }
 
-const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => {
+const TodoItem = ({ todo, onToggle, onEdit }: TodoItemProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(todo.todo);
   const [showPopup, setShowPopup] = useState(false);
+  // hooks from rtk
   const [trigger, remainingData] = useLazyGetTodoQuery();
+  const [deleteTodoFn, result] = useDeleteTodoMutation();
+
+
+  if (result?.isSuccess) {
+    alert("Deleted");
+  }
 
   const handleEdit = () => {
     setIsEditing(true);
@@ -53,10 +62,20 @@ const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => {
   const handleClosePopup = () => {
     setShowPopup(false);
   };
-  
-  const popupTodo =
-    remainingData?.data
 
+  const popupTodo = remainingData?.data;
+
+
+
+  if (remainingData?.isError) {
+    return (
+      <div className="group bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200">
+        {"data" in (remainingData?.error ?? {}) &&
+          (remainingData?.error as { data?: { message?: string } })?.data
+            ?.message}
+      </div>
+    );
+  }
   return (
     <div
       className={`group bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200 ${
@@ -145,7 +164,7 @@ const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => {
                 <EditIcon />
               </button>
               <button
-                onClick={() => onDelete(todo.id)}
+                onClick={() => deleteTodoFn(todo.id)}
                 className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200"
                 title="Delete"
               >
@@ -157,23 +176,38 @@ const TodoItem = ({ todo, onToggle, onDelete, onEdit }: TodoItemProps) => {
       </div>
 
       {/* Popup */}
-      {showPopup && (
+      {showPopup && !remainingData?.isError && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
           <div className="bg-white rounded-xl p-6 shadow-lg min-w-[300px]">
-            <h2 className="text-xl font-bold mb-2">Todo Details</h2>
-            <p className="mb-2"><strong>Title:</strong> {popupTodo?.todo}</p>
-            <p className="mb-2"><strong>User ID:</strong> {popupTodo?.userId}</p>
-            <p className="mb-2"><strong>ID:</strong> {popupTodo?.id}</p>
-            <p className="mb-2">
-              <strong>Status:</strong>{" "}
-              {popupTodo?.completed ? "Completed" : "Pending"}
-            </p>
-            <button
-              onClick={handleClosePopup}
-              className="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg"
-            >
-              Close
-            </button>
+            {remainingData?.isLoading ? (
+              <div className="bg-red-400">
+                <div className="animate-spin"></div>
+              </div>
+            ) : (
+              <>
+                {" "}
+                <h2 className="text-xl font-bold mb-2">Todo Details</h2>
+                <p className="mb-2">
+                  <strong>Title:</strong> {popupTodo?.todo}
+                </p>
+                <p className="mb-2">
+                  <strong>User ID:</strong> {popupTodo?.userId}
+                </p>
+                <p className="mb-2">
+                  <strong>ID:</strong> {popupTodo?.id}
+                </p>
+                <p className="mb-2">
+                  <strong>Status:</strong>{" "}
+                  {popupTodo?.completed ? "Completed" : "Pending"}
+                </p>
+                <button
+                  onClick={handleClosePopup}
+                  className="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg"
+                >
+                  Close
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

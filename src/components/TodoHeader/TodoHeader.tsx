@@ -1,12 +1,10 @@
-import type { Todo } from "../../types/todo";
+import { useGetAllTodosQuery } from "../../store/features/todo/todo.slice";
+const TodoHeader = () => {
+  const { data: todos } = useGetAllTodosQuery();
 
-interface TodoHeaderProps {
-  todos: Todo[];
-}
-
-const TodoHeader = ({ todos }: TodoHeaderProps) => {
-  const completedCount = todos.filter((todo) => todo.completed).length;
-  const totalCount = todos.length;
+  const safeTodos = todos ?? [];
+  const completedCount = safeTodos.filter((todo) => todo.completed).length;
+  const totalCount = safeTodos.length;
   const pendingCount = totalCount - completedCount;
   const completionPercentage =
     totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;

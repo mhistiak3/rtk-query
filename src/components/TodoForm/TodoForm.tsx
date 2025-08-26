@@ -1,20 +1,24 @@
 import { useState } from "react";
-import type { TodoFormData } from "../../types/todo";
 import PlusIcon from "../Icons/PlusIcon";
+import { useAddTodoMutation } from "../../store/features/todo/todo.slice";
 
-interface TodoFormProps {
-  onSubmit: (data: TodoFormData) => void;
-  loading?: boolean;
-}
-
-const TodoForm = ({ onSubmit, loading }: TodoFormProps) => {
+const TodoForm = () => {
   const [todo, setTodo] = useState("");
   const [userId, setUserId] = useState(1);
+
+  const [addTodo, result] = useAddTodoMutation();
+  const loading = result?.isLoading;
+
+  
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (todo.trim()) {
-      onSubmit({ todo: todo.trim(), userId });
+      addTodo({
+        userId,
+        todo: todo.trim(),
+        completed: false,
+      });
       setTodo("");
     }
   };

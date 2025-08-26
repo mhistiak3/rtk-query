@@ -1,4 +1,5 @@
-import { useGetAllTodosQuery } from "../../store/features/api.slice";
+
+import { useGetAllTodosQuery } from "../../store/features/todo/todo.slice";
 import type { Todo } from "../../types/todo";
 import TodoItem from "./TodoItem";
 
@@ -10,7 +11,6 @@ interface TodoListProps {
 
 const TodoList = ({ onToggle, onDelete, onEdit }: TodoListProps) => {
   const { data: todos, isLoading: loading } = useGetAllTodosQuery();
-console.log(todos);
 
   if (loading) {
     return (
